@@ -1,0 +1,94 @@
+seed: 3407
+output_dir: ./outputs/sgt_plus_coco
+
+model:
+  variant: sgt_plus
+  image_size: 256
+  num_classes: 171
+  num_relations: 7
+  hidden_dim: 256
+  sgt_attn_hidden_dim: 512
+  sgt_ff_hidden_dim: 2048
+  max_visible: 8
+  max_hidden: 8
+  shadow_iters: 2
+  sgt_layers: 4
+  l2i_diffusion_steps: 1000
+  l2i_sample_steps: 25
+  dropout: 0.1
+  use_alignment_disc: true
+repaint:
+  use_resampling: true
+  jump_length: 1
+  jump_n_sample: 2
+  start_resampling: 150
+train:
+  batch_size: 24
+  num_workers: 8
+  grad_accum_steps: 1
+  allow_tf32: true
+  cudnn_benchmark: true
+  matmul_precision: high
+  compile: false
+  compile_mode: reduce-overhead
+  compile_target: conv_blocks
+  pin_memory: true
+  persistent_workers: true
+  prefetch_factor: 2
+  dataloader_timeout: 0
+  debug_first_step: false
+  epochs: 400
+  lr_main: 1.0e-4
+  lr_shadow: 1.0e-2
+  lr_disc: 1.0e-3
+  wd: 0.0
+  amp: true
+  grad_clip: 1.0
+  log_interval: 50
+  save_interval: 1
+
+loss:
+  lambda_base: 0.5
+  lambda_recon: 5.0
+  lambda_sg_obj: 1.0
+  lambda_sg_rel: 1.0
+  lambda_sg_sym: 0.5
+  lambda_bbox_l1: 5.0
+  lambda_bbox_iou: 5.0
+  lambda_disp: 1.0
+  lambda_adv_local: 0.25
+  lambda_adv_global: 0.25
+
+shadow:
+  source: ssis_precomputed
+  mask_dir: shadow_masks/ssisv2
+  mask_ext: .png
+  detector_mask_dir: ""
+  detector_mask_ext: .png
+  removed_image_dir: ""
+  removed_image_ext: .png
+  fallback_to_pseudo: false
+  threshold: 0.5
+
+dataset:
+  root: ./seio/data
+  split: train
+  image_size: 256
+  min_objects: 3
+  max_objects: 8
+  min_object_area: 0.02
+  subset_ids: stuff_annotations_trainval2017/annotations/deprecated_challenge2017/train_ids.txt
+  unobserved_ratio: 0.5
+  mask_mode: right_half
+  val_mask_mode: right_half
+  use_stuff: true
+  instances_json: annotations/instances_train2017.json
+  stuff_json: stuff_annotations_trainval2017/annotations/stuff_train2017.json
+  image_dir: train2017
+
+val:
+  instances_json: annotations/instances_val2017.json
+  stuff_json: stuff_annotations_trainval2017/annotations/stuff_val2017.json
+  image_dir: val2017
+  subset_ids: stuff_annotations_trainval2017/annotations/deprecated_challenge2017/val_ids.txt
+  mask_mode: right_half

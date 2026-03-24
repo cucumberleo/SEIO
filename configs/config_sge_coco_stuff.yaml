@@ -1,0 +1,37 @@
+seed: 3407
+output_dir: ./outputs/sge_coco_stuff
+
+model:
+  num_object_classes: 171
+  num_relation_classes: 6
+  hidden_dim: 256
+  num_layers: 4
+  dropout: 0.1
+
+loss:
+  lambda_sym: 0.5
+  lambda_conv: 0.5
+
+train:
+  batch_size: 32
+  num_workers: 8
+  epochs: 120
+  optimizer: adam
+  lr: 1.0e-4
+  wd: 1.0e-4
+  amp: true
+  grad_clip: 1.0
+  log_interval: 50
+  save_interval: 5
+
+dataset:
+  root: ./seio/data
+  image_dir: train2017
+  instances_json: annotations/instances_train2017.json
+  stuff_json: stuff_annotations_trainval2017/annotations/stuff_train2017.json
+  subset_ids: ""
+  use_stuff: true
+  min_objects: 3
+  max_objects: 8
+  min_object_area: 0.02
+  max_nodes: 24
